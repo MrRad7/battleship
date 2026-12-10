@@ -1,9 +1,8 @@
 '''Battleship game'''
-import random
 import logging
+import random
 import sys
 import time
-
 
 EMPTY = '0'
 
@@ -34,16 +33,14 @@ def print_board(board: list) -> None:
 
 def try_right(board, ship="carrier", holes=5, rand_row=0, rand_col=0):
 	'''Try to place the ship to the right.'''
-	# Dimensions (rows, columns)
-	rows = len(board)
-	cols = len(board[0]) if rows > 0 else 0
+	_rows, cols = get_board_dimensions(board)
 	
 	logger.debug(f"Looking right {rand_row},{rand_col}...")
 	if (cols - rand_col) >= holes: #look right
 		no_space = False #reset flag
 		logger.debug("There is space to the right.")
 		#now verify that it's all empty
-		for i in range(0, holes):
+		for i in range(holes):
 			if board[rand_row][rand_col + i] != EMPTY:
 				logger.debug(f"Filled right at {rand_row} {rand_col + i}") 
 				no_space = True
@@ -63,16 +60,14 @@ def try_right(board, ship="carrier", holes=5, rand_row=0, rand_col=0):
 
 def try_left(board, ship="carrier", holes=5, rand_row=0, rand_col=0):
 	'''Try to place the ship to the left.'''
-	# Dimensions (rows, columns)
-	rows = len(board)
-	cols = len(board[0]) if rows > 0 else 0
+	#rows, cols = get_board_dimensions(board)
 	
 	
 	print(f"Looking left  {rand_row},{rand_col}...")
 	if (((rand_col+1) - holes) >= 0): #look left
 		no_space = False #reset flag
 		logger.debug("There is space to the left.")
-		for i in range(0, holes):
+		for i in range(holes):
 			if board[rand_row][rand_col - i] != EMPTY:
 				logger.debug(f"Filled left at {rand_row} {rand_col - i}") 
 				no_space = True
@@ -92,9 +87,7 @@ def try_left(board, ship="carrier", holes=5, rand_row=0, rand_col=0):
 
 def try_up(board, ship="carrier", holes=5, rand_row=0, rand_col=0):
 	'''Try to place the ship up.'''
-	# Dimensions (rows, columns)
-	rows = len(board)
-	cols = len(board[0]) if rows > 0 else 0
+	#rows, _cols = get_board_dimensions(board)
 	
 	#no_space = False
 	
@@ -102,7 +95,7 @@ def try_up(board, ship="carrier", holes=5, rand_row=0, rand_col=0):
 	if ((rand_row+1) - holes) >= 0: #look up
 		no_space = False #reset flag
 		logger.debug("There is space to up.")
-		for i in range(0, holes):
+		for i in range(holes):
 			if board[rand_row - i][rand_col] != EMPTY:
 				logger.debug(f"{rand_row} {i}")
 				logger.debug(f"Filled up at {rand_row - i} {rand_col}") 
@@ -124,16 +117,14 @@ def try_up(board, ship="carrier", holes=5, rand_row=0, rand_col=0):
 
 def try_down(board, ship="carrier", holes=5, rand_row=0, rand_col=0):
 	'''Try to place the ship down.'''
-	# Dimensions (rows, columns)
-	rows = len(board)
-	cols = len(board[0]) if rows > 0 else 0
+	rows, _cols = get_board_dimensions(board)
 	
 	
 	print(f"Looking down  {rand_row},{rand_col} {holes}...")
 	if ((rand_row+1) + holes) <= rows: #look down
 		no_space = False #reset flag
 		logger.debug("There is space down.")
-		for i in range(0, holes):
+		for i in range(holes):
 			if board[rand_row + i][rand_col] != EMPTY:
 				logger.debug(f"Filled down at {rand_row + i} {rand_col}") 
 				no_space = True
@@ -155,9 +146,7 @@ def try_down(board, ship="carrier", holes=5, rand_row=0, rand_col=0):
 	
 def add_a_ship(board, ship="carrier", size=5):
 	'''Add one ship to the game board.'''
-	# Dimensions (rows, columns)
-	rows = len(board)
-	cols = len(board[0]) if rows > 0 else 0
+	rows, cols = get_board_dimensions(board)
 
 	#print((rows, cols))  
 
@@ -185,7 +174,7 @@ def add_a_ship(board, ship="carrier", size=5):
 	
 	#print(f"RandRow = {rand_row}  RandCol = {rand_col} ")
 	
-	holes = size
+	
 	
 	no_space = True
 	
@@ -237,11 +226,6 @@ def add_ships(board) -> None:
 		Submarine, which has three holes
 		Destroyer, which has two holes'''
 	
-	# Dimensions (rows, columns)
-	rows = len(board)
-	cols = len(board[0]) if rows > 0 else 0
-
-	#print((rows, cols))  # Output: (2, 3)
 	
 	#ships = [{"name": "cruiser", "size": 3}]
 	for ship in ships:
@@ -280,11 +264,8 @@ def fire(board, position:tuple) -> bool:
 	row = position[0]
 	col = position[1]
 	#print(f"ROW: {row}   COL: {col}")
-	if board[row][col] != EMPTY:
-		return True #HIT
-	else:
-		return False  #MISS
 	
+	return board[row][col] != EMPTY
 	
 	
 def auto_attack(board, position_list) -> list:
@@ -327,7 +308,7 @@ if __name__ == "__main__":
 
 	#logger.debug("This also goes to stdout")
     
-	logger.info(f"Welcome to battleship.")
+	logger.info("Welcome to battleship.")
 
 
 	
