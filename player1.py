@@ -14,7 +14,7 @@ ships = [
 	{"name": "destroyer", "size": 2}
 	]
 	
-num_runs = 1000 #how many times to run the game
+num_runs = 1 #how many times to run the game
 
 
 def make_grid(x_range = 10, y_range = 10):
@@ -265,10 +265,12 @@ def fire(board, position:tuple) -> bool:
 	col = position[1]
 	#print(f"ROW: {row}   COL: {col}")
 	
-	return board[row][col] != EMPTY
+	return board[row][col] != EMPTY 
 	
 	
-def auto_attack(board, position_list) -> list:
+	
+	
+def random_attack(board, position_list) -> list:
 	'''Automatically keep firing until all are sunk.'''
 	'''Purely random for now.'''
 	rows, cols = get_board_dimensions(board)
@@ -278,7 +280,7 @@ def auto_attack(board, position_list) -> list:
 	for row in range(rows):
 		for column in range(cols):
 			position_tuple = (row, column)
-			possible_shots.append(position_tuple)
+			possible_shots.append(position_tuple)  #10x10 = 100 possible shots
 	
 	#print(possible_shots)
 	random.shuffle(possible_shots) #randomize possible shots - not good, but works
@@ -296,11 +298,106 @@ def auto_attack(board, position_list) -> list:
 	return shot_list
 
 
+def fire_up(board, shot) -> bool:
+	'''Determine if a hit up is True'''
+	rows, cols = get_board_dimensions(board)
+	#print(f"Board size: {rows}, {cols}")
+	row = shot[0]
+	col = shot[1]
+	
+	#shot = ((row -1), col)
+	print(f"Shot:  {row}  {col}")
+	if row < rows:
+		hit = fire(board,shot)
+		return True
+	else:
+		return False
+		
+	
+	
+	
+def semi_random_attack(board, position_list) -> list:
+	'''Random fire until hit, then search up,down,left,right to sink the ship.'''
+	
+	rows, cols = get_board_dimensions(board)
+	shot_list = []
+	possible_shots = []
+	
+	print(f"PositionList: {position_list}")
+	
+	for row in range(rows):
+		for column in range(cols):
+			position_tuple = (row, column)
+			possible_shots.append(position_tuple)  #10x10 = 100 possible shots
+			
+	#print(possible_shots)
+	random.shuffle(possible_shots) #randomize possible shots - not good, but works
+	
+	
+	#shot_len = len(possible_shots)
+	i = (len(possible_shots) - 1)
+	
+	#starting_len = len(possible_shots)
+	while ((i > 0) and (len(position_list) >= 0)):
+		print(f"Index: {i} {len(possible_shots)}")
+		shot = possible_shots[i]
+		print(f"Index: {i}  Shot:{possible_shots[i]}")
+		
+		
+		hit = fire(board,possible_shots[i])
+		shot_list.append(possible_shots[i])
+		
+		if hit:
+			print(f"Hit at {possible_shots[i]}")
+			
+			
+			#try firing up
+			up_index = 1
+			#shot = ((possible_shots[i][0] + index), possible_shots[i][1]) #row, col
+			while (i < len(possible_shots)) and (fire_up(board, ((possible_shots[i][0] - up_index), possible_shots[i][1]))):
+				#print(f"possible_shots[{i}][0] - {up_index}")
+				print(f"fire_up hit at {((possible_shots[i][0] - up_index), possible_shots[i][1])}")
+				
+				#remove from possible_shots
+				row = (possible_shots[i][0] - up_index)
+				col = possible_shots[i][1]
+				print(f"Removing: {((possible_shots[i][0] - up_index), possible_shots[i][1])}")
+				print(f"Removing: {row},{col}")
+				try:
+					position_list.remove((row,col))
+				except ValueError as e:
+					print(f"position_list Error:  {e}")
+					print(position_list)
+					
+				try:
+					possible_shots.remove((row,col))
+				except ValueError as e:
+					print(f"possible_shots Error:  {e}")
+					print(possible_shots)
+				
+				up_index += 1
+				
+		else:
+			print(f"MISS {i}")
+			possible_shots.pop(i)
+			print(len(possible_shots))
+				
+		#i -= 1
+		i = len(possible_shots) - 1
+		print(f"I: {i}")
+		
+		
+		
+	print(f"Possible shots left: {possible_shots}")
+	print(f"HITS left: {position_list}")
+	return shot_list
+	
+	
 if __name__ == "__main__":
 	'''Main area that calls the rest.'''
 	
 	logger = logging.getLogger(__name__)
-	logger.setLevel(logging.INFO)
+	logger.setLevel(logging.DEBUG)
 
 	handler = logging.StreamHandler(sys.stdout)
 	handler.setFormatter(logging.Formatter("%(name)s - %(levelname)s - %(message)s"))
@@ -347,9 +444,11 @@ if __name__ == "__main__":
 			p1_shot_list = auto_attack(p1_board)
 			max_shots += 1
 		'''
-		p1_shot_list = auto_attack(p1_board, p1_position_list)
-		logger.debug(f"P1_SHOT_LIST: {p1_shot_list}")
-		logger.debug(f"Shots taken: {len(p1_shot_list)}")
+		#p1_shot_list = random_attack(p1_board, p1_position_list)
+		p1_shot_list = semi_random_attack(p1_board, p1_position_list)
+		
+		#logger.debug(f"P1_SHOT_LIST: {p1_shot_list}")
+		#logger.debug(f"Shots taken: {len(p1_shot_list)}")
 		total_shot_count += len(p1_shot_list)
 		
 		
